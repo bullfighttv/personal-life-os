@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="dark_cinematic"] {
+  --bg-canvas: #0b0d10;
+  --bg-surface: #121519;
+  --bg-elevated: #171b20;
+  --bg-hover: #1d2228;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #eef0f3;
+  --text-secondary: #a2aab4;
+  --text-muted: #6e7782;
+  --accent: #d9a55b;
+  --accent-ink: #120e07;
+  --accent-soft: rgba(217, 165, 91, 0.12);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --sky: #38bdf8;
+  color-scheme: dark;
+}
+
+[data-theme="light_modern"] {
+  --bg-canvas: #f6f4ef;
+  --bg-surface: #ffffff;
+  --bg-elevated: #efece4;
+  --bg-hover: #e8e4da;
+  --border-hairline: rgba(24, 27, 32, 0.09);
+  --border-strong: rgba(24, 27, 32, 0.16);
+  --text-primary: #181b20;
+  --text-secondary: #525965;
+  --text-muted: #78808d;
+  --accent: #a87124;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(168, 113, 36, 0.11);
+  --emerald: #0f766e;
+  --emerald-soft: rgba(15, 118, 110, 0.11);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --sky: #0284c7;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-vazirmatn), var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-vazirmatn), var(--font-plex-sans), system-ui, sans-serif;
+}
+
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+  font-style: normal;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .icon-directional {
+  transform: scaleX(-1);
+}
+
+/* Subtle custom scrollbar matching neutral surfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
 }
