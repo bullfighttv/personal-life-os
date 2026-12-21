@@ -18,21 +18,39 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [canResend, setCanResend] = useState(false)
 
   const copy = t(lang)
+
+  function formatAuthError(raw: string): string {
+    const lower = raw.toLowerCase()
+    if (lower.includes('email not confirmed')) {
+      setCanResend(true)
+      return lang === 'fa'
+        ? 'ایمیل هنوز تایید نشده است. پوشه Spam را بررسی کنید، از دکمه ارسال مجدد استفاده کنید، یا در داشبورد Supabase گزینه Confirm email را خاموش کنید'
+        : 'Email is not confirmed yet. Check Spam, resend the link, or disable Confirm email in Supabase Dashboard'
+    }
+    if (lower.includes('rate limit')) {
+      return lang === 'fa'
+        ? 'سقف ارسال ایمیل پیش‌فرض Supabase (۲ ایمیل در ساعت) پر شده است. برای ورود فوری، در Supabase Dashboard بخش Authentication -> Providers -> Email گزینه Confirm email را خاموش کنید'
+        : 'Supabase built-in email limit (2/hour) reached. Turn off Confirm email in Supabase Dashboard -> Authentication -> Providers -> Email for instant sign-up'
+    }
+    return raw
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError(null)
     setMessage(null)
+    setCanResend(false)
 
     const supabase = createClient()
 
     if (mode === 'signin') {
       const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password })
       if (signInErr) {
-        setError(signInErr.message)
+        setError(formatAuthError(signInErr.message))
         setLoading(false)
         return
       }
@@ -50,7 +68,7 @@ export default function LoginPage() {
       },
     })
     if (signUpErr) {
-      setError(signUpErr.message)
+      setError(formatAuthError(signUpErr.message))
       setLoading(false)
       return
     }
@@ -60,7 +78,34 @@ export default function LoginPage() {
       router.refresh()
       return
     }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setCanResend(true)
+      setError(
+        lang === 'fa'
+          ? 'این ایمیل قبلاً ثبت شده است. اگر هنوز تایید نشده، دکمه ارسال مجدد را بزنید یا از تب ورود استفاده کنید'
+          : 'This email is already registered. Use Resend confirmation or switch to Sign in'
+      )
+      setLoading(false)
+      return
+    }
+    setCanResend(true)
     setMessage(copy.auth.checkEmail)
+    setLoading(false)
+  }
+
+  async function handleResendConfirmation() {
+    if (!email) return
+    setLoading(true)
+    setError(null)
+    setMessage(null)
+    const supabase = createClient()
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
+    })
+    if (resendErr) setError(formatAuthError(resendErr.message))
+    else setMessage(copy.auth.checkEmail)
     setLoading(false)
   }
 
@@ -74,7 +119,7 @@ export default function LoginPage() {
       email,
       options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
     })
-    if (otpErr) setError(otpErr.message)
+    if (otpErr) setError(formatAuthError(otpErr.message))
     else setMessage(copy.auth.checkEmail)
     setLoading(false)
   }
@@ -285,6 +330,22 @@ export default function LoginPage() {
           >
             {copy.auth.magicLink}
           </button>
+
+          {canResend && (
+            <button
+              type="button"
+              disabled={loading || !email}
+              onClick={handleResendConfirmation}
+              className="w-full rounded-xl border py-2 text-xs transition-colors disabled:opacity-50"
+              style={{
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--accent)',
+                backgroundColor: 'var(--bg-elevated)',
+              }}
+            >
+              {lang === 'fa' ? 'ارسال مجدد ایمیل تایید' : 'Resend confirmation email'}
+            </button>
+          )}
         </form>
       </div>
     </div>
