@@ -758,6 +758,23 @@ export function LifeOsShell({ userId, userEmail, initialState, initialTab }: Lif
     }
   }
 
+  function downloadBackupJson() {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      app: 'personal-life-os',
+      data: state,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `life-os-backup-${todayIso}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+
   // Seed bilingual sample data into newly registered user account
   async function seedSampleToCloud() {
     if (!userId) return
@@ -1127,6 +1144,33 @@ export function LifeOsShell({ userId, userEmail, initialState, initialTab }: Lif
 
           {tab === 'overview' && (
             <div className="space-y-6">
+              {userId && state.tasks.length === 0 && state.goals.length === 0 && state.habits.length === 0 && (
+                <section
+                  className="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
+                  style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--accent)' }}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">
+                      {lang === 'fa'
+                        ? 'فضای شخصی شما آماده است'
+                        : 'Your personal workspace is ready'}
+                    </p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                      {lang === 'fa'
+                        ? 'می‌توانید کارها و اهداف خودتان را ثبت کنید یا با داده‌های نمونه شروع کنید'
+                        : 'Add your own tasks and goals or populate a bilingual starter set'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={seedSampleToCloud}
+                    className="rounded-xl px-4 py-2 text-xs font-medium shrink-0"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+                  >
+                    {copy.settings.seedSample}
+                  </button>
+                </section>
+              )}
               {/* Top Telemetry Row */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <TodayProgressRing completed={completedTasksCount} total={state.tasks.length} lang={lang} />
@@ -2024,16 +2068,26 @@ export function LifeOsShell({ userId, userEmail, initialState, initialTab }: Lif
                   )}
                 </div>
 
-                {userId && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={seedSampleToCloud}
+                    onClick={downloadBackupJson}
                     className="rounded-xl border px-4 py-2 text-xs"
                     style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
                   >
-                    {copy.settings.seedSample}
+                    {lang === 'fa' ? 'دانلود بکاپ (JSON)' : 'Export backup (JSON)'}
                   </button>
-                )}
+                  {userId && (
+                    <button
+                      type="button"
+                      onClick={seedSampleToCloud}
+                      className="rounded-xl border px-4 py-2 text-xs"
+                      style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                    >
+                      {copy.settings.seedSample}
+                    </button>
+                  )}
+                </div>
               </div>
             </form>
           )}
